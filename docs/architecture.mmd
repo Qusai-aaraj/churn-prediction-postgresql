@@ -1,0 +1,11 @@
+flowchart LR
+    CSV["telco.csv<br/>(yalnızca ilk yükleme)"] -->|load_data.py| DB
+    subgraph host["Tek makine - Docker Compose"]
+        DB[("PostgreSQL 16<br/>customers, services, contracts<br/>customers_json<br/>model_runs, predictions")]
+        ML["train.py<br/>ön işleme + scikit-learn"]
+        UI["Streamlit paneli"]
+        DB -->|"1. SQL SELECT / JOIN"| ML
+        ML -->|"2. INSERT tahminler ve metrikler"| DB
+        DB -->|"3. SQL SELECT"| UI
+    end
+    UI -->|"HTTP :8501"| U["Kullanıcı (tarayıcı)"]
